@@ -84,6 +84,8 @@ public class ShopmeSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users").permitAll()
 
+                        .requestMatchers(HttpMethod.GET, "/api/users/{id}").hasAuthority("Admin")
+
                         .requestMatchers(HttpMethod.POST, "/api/roles").hasAuthority("Admin")
                         .requestMatchers(HttpMethod.GET, "/api/users/checkDuplicateEmail").hasAuthority("Admin")
                         .requestMatchers(HttpMethod.PUT, "/api/users/{id}").hasAuthority("Admin")

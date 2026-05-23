@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.context.annotation.Lazy;
 import bt.edu.gcit.usermicroservice.exception.UserNotFoundException;
 import org.springframework.web.multipart.MultipartFile;
@@ -56,29 +55,26 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public User updateUser(int id, User updatedUser) {
-        // First, find the user by ID
         User existingUser = userDAO.findByID(id);
-
-        // If the user doesn't exist, throw UserNotFoundException
         if (existingUser == null) {
             throw new UserNotFoundException("User not found with id: " + id);
         }
 
-        // Update the existing user with the data from updatedUser
         existingUser.setFirstName(updatedUser.getFirstName());
         existingUser.setLastName(updatedUser.getLastName());
         existingUser.setEmail(updatedUser.getEmail());
 
-        // Check if the password has changed. If it has, encode the new password
-        // beforesaving.
-        if (!existingUser.getPassword().equals(updatedUser.getPassword())) {
-
-            existingUser.setPassword(passwordEncoder.encode(updatedUser.getPassword()));
-        }
-
+        // Use the status incoming from our form update
+        existingUser.setEnabled(updatedUser.isEnabled());
         existingUser.setRoles(updatedUser.getRoles());
 
-        // Save the updated user and return it
+        // Password null-safety protection check
+        if (updatedUser.getPassword() != null && !updatedUser.getPassword().isEmpty()) {
+            if (!existingUser.getPassword().equals(updatedUser.getPassword())) {
+                existingUser.setPassword(passwordEncoder.encode(updatedUser.getPassword()));
+            }
+        }
+
         return userDAO.save(existingUser);
     }
 
@@ -104,19 +100,13 @@ public class UserServiceImpl implements UserService {
         if (photo.getSize() > 1024 * 1024) {
             throw new FileSizeException("File size must be < 1MB");
         }
-        // String filename = StringUtils.cleanPath(photo.getOriginalFilename());
-        // Path uploadPath = Paths.get(uploadDir, filename);
-        // photo.transferTo(uploadPath);
-        // user.setPhoto(filename);
-        // save(user);
+
         String originalFilename = StringUtils.cleanPath(photo.getOriginalFilename());
         String filenameExtension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1);
-        String filenameWithoutExtension = originalFilename.substring(0,
-                originalFilename.lastIndexOf("."));
+        String filenameWithoutExtension = originalFilename.substring(0, originalFilename.lastIndexOf("."));
         String timestamp = String.valueOf(System.currentTimeMillis());
-        // Append the timestamp to the filename
-        String filename = filenameWithoutExtension + "_" + timestamp + "." +
-                filenameExtension;
+
+        String filename = filenameWithoutExtension + "_" + timestamp + "." + filenameExtension;
 
         Path uploadPath = Paths.get(uploadDir, filename);
         photo.transferTo(uploadPath);
@@ -124,5 +114,4 @@ public class UserServiceImpl implements UserService {
         user.setPhoto(filename);
         save(user);
     }
-
 }

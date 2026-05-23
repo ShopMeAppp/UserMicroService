@@ -96,4 +96,13 @@ public class UserRestController {
         System.out.println("User enabled status updated successfully");
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/users/{id}")
+    public User getUserById(@PathVariable int id) {
+        User user = userService.findByID(id);
+        if (user == null) {
+            throw new bt.edu.gcit.usermicroservice.exception.UserNotFoundException("User not found with id: " + id);
+        }
+        return user;
+    }
 }

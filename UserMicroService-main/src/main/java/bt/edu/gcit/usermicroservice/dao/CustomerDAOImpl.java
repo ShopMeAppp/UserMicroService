@@ -27,18 +27,32 @@ public class CustomerDAOImpl implements CustomerDAO {
     // return query.getSingleResult();
     // }
 
+    // @Override
+    // public Customer findByEMail(String email) {
+    // TypedQuery<Customer> query = entityManager.createQuery(
+    // "SELECT c FROM Customer c WHERE c.email = :email", Customer.class);
+    // query.setParameter("email", email);
+
+    // try {
+    // return query.getSingleResult();
+    // } catch (jakarta.persistence.NoResultException e) {
+    // // Return null instead of letting a 500 crash break the filter chain!
+    // return null;
+    // }
+    // }
+
     @Override
     public Customer findByEMail(String email) {
         TypedQuery<Customer> query = entityManager.createQuery(
                 "SELECT c FROM Customer c WHERE c.email = :email", Customer.class);
         query.setParameter("email", email);
 
-        try {
-            return query.getSingleResult();
-        } catch (jakarta.persistence.NoResultException e) {
-            // Return null instead of letting a 500 crash break the filter chain!
+        List<Customer> results = query.getResultList();
+
+        if (results.isEmpty()) {
             return null;
         }
+        return results.get(0);
     }
 
     @Override
